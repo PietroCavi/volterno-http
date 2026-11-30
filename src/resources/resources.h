@@ -40,10 +40,18 @@ extern http_resource delete_dir_resources[];
 extern http_resource put_dir_resources[];
 extern http_resource patch_dir_resources[];
 
-int get_get_resource(char* path);
-int get_post_resource(char* path);
-int get_delete_resource(char* path);
-int get_put_resource(char* path);
-int get_patch_resource(char* path);
+int get_get_resource(char* path, int* is_dir);
+int get_post_resource(char* path, int* is_dir);
+int get_delete_resource(char* path, int* is_dir);
+int get_put_resource(char* path, int* is_dir);
+int get_patch_resource(char* path, int* is_dir);
+
+typedef struct{
+    char* file_type;
+    char* header;
+}http_header;
+
+extern const size_t http_headers_len;
+extern const http_header http_headers[];
 
 #endif

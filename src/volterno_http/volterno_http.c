@@ -83,7 +83,7 @@ void log_error(char* error_msg){
 
 }
 
-void get_resource(char* header,const char* method,char* resource_buf, size_t n){
+void get_resource_path(char* header,const char* method,char* resource_buf, size_t n){
     char* prov_header = strstr(header,method);
     prov_header += strlen(method)*sizeof(char);
     for(size_t i=0;prov_header[0]=='0' && i<strlen(header)-n;i++)prov_header++;
@@ -93,16 +93,29 @@ void get_resource(char* header,const char* method,char* resource_buf, size_t n){
 }
 
 void handle_get(int socket, char* header){
-    char resource[256] = {0};
-    get_resource(header,"GET",resource,sizeof(resource));
 
-    if(strcmp(resource,"/")==0){
-        const char html_header[] = "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n";
-        const char body[] = "<!DOCTYPE html><html lang=\"en\"><body><p>hello</p></body></html>";
-        write(socket,html_header,strlen(html_header));
-        write(socket,body,strlen(body));
-        
+    char resource_path[256] = {0};
+    get_resource_path(header,"GET",resource_path,sizeof(resource_path));
+
+    int is_dir = 0;
+    int index = get_get_resource(resource_path, &is_dir);
+    
+    if(index == -1){
+        send_error(socket, "404 Not Found");
     }
+       
+    http_resource resource = is_dir == 0 ? get_resources[index] : get_dir_resources[index];
+    
+    if(resource.function != NULL){
+        
+        // Se eseguiamo e controlliamo il suo return
+        
+        // Se il return ci dice che la funzione ha già gestito tutto -> return
+
+    }
+
+    // fallback generale -> inviamo il file -> return
+
 }
 
 void handle_post(int socket, char* header){
