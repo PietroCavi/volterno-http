@@ -15,6 +15,7 @@ SOURCE_FILES += $(SOURCE_DIR)/timerino/timerino.c
 SOURCE_FILES += $(SOURCE_DIR)/error_handling/error_handling.c
 
 CFLAGS += -O3
+CFLAGS += -march=native
 CFLAGS += -Wall
 CFLAGS += -Wextra
 CFLAGS += -I$(SOURCE_DIR)
