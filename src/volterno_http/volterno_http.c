@@ -72,9 +72,13 @@ void handle_get(int socket, char* header){
 
     char resource_path[256] = {0};
     get_resource_path(header,"GET",resource_path,sizeof(resource_path));
-
+    
     int is_dir = 0;
     int resource_index = get_get_resource(resource_path, &is_dir);
+    int header_index;
+    char* header_to_send;
+    char* file_to_send_path = NULL;
+    int file_to_send;
     
     if(resource_index == -1){
         send_error(socket, "404 Not Found");
@@ -102,12 +106,32 @@ void handle_get(int socket, char* header){
 
     }
     
-    int header_index = get_header_index(resource_path);
-    char* header_to_send = header_index != -1 ? http_headers[header_index].header : "HTTP/1.1 200 OK\r\n";
+    header_index = get_header_index(resource_path);
+    header_to_send = header_index != -1 ? http_headers[header_index].header : "HTTP/1.1 200 OK\r\n";
     
-    (void) header_to_send;
-    
-    int file_to_send = open(resource.real_path,O_RDONLY); 
+    // if is_dir == 1, allora devo creare il real_path
+    if(is_dir == 1){
+        char file_name[256] = {0};
+        int slash_index = 0;
+        for(int i=strlen(resource_path)-1;i>=0;i--){
+            if(resource_path[i] == '/'){
+                slash_index = i;
+                break;
+            }
+        }
+        strcpy(file_name,resource_path+slash_index+1);
+        
+        file_to_send_path = calloc(strlen(resource.real_path)+strlen(file_name)+2,sizeof(char));
+
+        strcat(file_to_send_path,resource.real_path);
+        strcat(file_to_send_path,"/");
+        strcat(file_to_send_path,file_name);
+    }
+    else{
+        file_to_send_path = resource.real_path;
+    }
+
+    file_to_send = open(file_to_send_path,O_RDONLY); 
 
     if(file_to_send == -1){
         send_error(socket, "404 Not Found");
@@ -119,6 +143,9 @@ void handle_get(int socket, char* header){
     sendfile(socket,file_to_send,NULL,get_file_size(file_to_send));
 
     // fallback generale -> inviamo il file -> return
+    if(is_dir == 1 && file_to_send_path != NULL){
+        free(file_to_send_path);
+    }
 
 }
 

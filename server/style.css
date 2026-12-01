@@ -1,0 +1,11 @@
+body {
+  background-color: green;
+}
+
+button {
+  background-color: lightgreen;
+}
+
+button.dark {
+  background-color: darkgreen;
+}

@@ -1,1 +1,8 @@
-base: http/index.html
+base: server/index.html
+
+root: .
+
+method: GET
+
+dir: server
+
