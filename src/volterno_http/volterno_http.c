@@ -67,6 +67,7 @@ size_t get_file_size(int in_fd) {
     return st.st_size;
 }
 
+// TODO: refactor this bitch
 void handle_get(int socket, char* header){
 
     char resource_path[256] = {0};
@@ -77,6 +78,7 @@ void handle_get(int socket, char* header){
     
     if(resource_index == -1){
         send_error(socket, "404 Not Found");
+        return;
     }
        
     http_resource resource = is_dir == 0 ? get_resources[resource_index] : get_dir_resources[resource_index];
@@ -104,7 +106,17 @@ void handle_get(int socket, char* header){
     char* header_to_send = header_index != -1 ? http_headers[header_index].header : "HTTP/1.1 200 OK\r\n";
     
     (void) header_to_send;
-     
+    
+    int file_to_send = open(resource.real_path,O_RDONLY); 
+
+    if(file_to_send == -1){
+        send_error(socket, "404 Not Found");
+        return;
+    }
+    
+    send(socket,header_to_send,strlen(header_to_send),0);
+    send(socket,"\r\n",strlen("\r\n"),0);
+    sendfile(socket,file_to_send,NULL,get_file_size(file_to_send));
 
     // fallback generale -> inviamo il file -> return
 

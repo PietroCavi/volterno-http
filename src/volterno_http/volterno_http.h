@@ -8,6 +8,9 @@
 #include <errno.h>
 #include <stdio.h>
 #include <sys/stat.h>
+#include <fcntl.h>
+#include <sys/sendfile.h>
+
 
 #include "../timerino/timerino.h"
 #include "../resources/resources.h"
