@@ -7,9 +7,11 @@
 #include <string.h>
 #include <errno.h>
 #include <stdio.h>
+#include <sys/stat.h>
 
 #include "../timerino/timerino.h"
 #include "../resources/resources.h"
+#include "../error_handling/error_handling.h"
 
 #ifndef PORT
     #define PORT 8080
@@ -42,10 +44,5 @@ void handle_delete(int socket, char* header);
 
 void handle_patch(int socket, char* header);
 
-void send_error(int sock, const char *status_line);
-
-void throw_error(char* error_msg);
-
-void log_error(char* error_msg);
 
 #endif

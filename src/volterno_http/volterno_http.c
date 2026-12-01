@@ -59,37 +59,12 @@ header_code get_header(int new_socket, char* header, size_t header_size){
         return HEADER_GOOD;
 }
 
-void send_error(int sock, const char *status_line) {
-    char buf[256];
-    int n = snprintf(buf, sizeof buf,
-        "HTTP/1.1 %s\r\n"
-        "Content-Length: 0\r\n"
-        "Connection: close\r\n"
-        "\r\n", status_line);
-    send(sock, buf, n, MSG_NOSIGNAL);
-}
-
-void throw_error(char* error_msg){
-
-    fprintf(stderr,"%s\n",error_msg);
-
-    exit(EXIT_FAILURE);
-
-}
-
-void log_error(char* error_msg){
-
-    fprintf(stderr,"%s\n",error_msg);
-
-}
-
-void get_resource_path(char* header,const char* method,char* resource_buf, size_t n){
-    char* prov_header = strstr(header,method);
-    prov_header += strlen(method)*sizeof(char);
-    for(size_t i=0;prov_header[0]=='0' && i<strlen(header)-n;i++)prov_header++;
-    memcpy(resource_buf,prov_header,n);
-    resource_buf[n-1] = '\0';
-    sscanf(resource_buf,"%s",resource_buf);
+size_t get_file_size(int in_fd) {
+    struct stat st;
+    if (fstat(in_fd, &st) < 0) {
+        return -1;
+    }
+    return st.st_size;
 }
 
 void handle_get(int socket, char* header){
@@ -98,21 +73,38 @@ void handle_get(int socket, char* header){
     get_resource_path(header,"GET",resource_path,sizeof(resource_path));
 
     int is_dir = 0;
-    int index = get_get_resource(resource_path, &is_dir);
+    int resource_index = get_get_resource(resource_path, &is_dir);
     
-    if(index == -1){
+    if(resource_index == -1){
         send_error(socket, "404 Not Found");
     }
        
-    http_resource resource = is_dir == 0 ? get_resources[index] : get_dir_resources[index];
+    http_resource resource = is_dir == 0 ? get_resources[resource_index] : get_dir_resources[resource_index];
     
     if(resource.function != NULL){
         
-        // Se eseguiamo e controlliamo il suo return
+        function_code execution_outcome = resource.function(socket, header); 
         
-        // Se il return ci dice che la funzione ha già gestito tutto -> return
+        switch(execution_outcome){
+            case DONE:
+                printf("Function was executed with result: DONE\n");
+                break;
+            default:
+                printf("Function was executed with result: %d\n",execution_outcome);
+                break;
+        }
+
+        if(execution_outcome == DONE){
+            return;
+        }
 
     }
+    
+    int header_index = get_header_index(resource_path);
+    char* header_to_send = header_index != -1 ? http_headers[header_index].header : "HTTP/1.1 200 OK\r\n";
+    
+    (void) header_to_send;
+     
 
     // fallback generale -> inviamo il file -> return
 

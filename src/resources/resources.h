@@ -1,8 +1,9 @@
 #ifndef __RESOURCES_CAVI__
 #define __RESOURCES_CAVI__
 
-#include <stddef.h>
 #include <string.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 #include "../functions/functions.h"
 
@@ -40,6 +41,8 @@ extern http_resource delete_dir_resources[];
 extern http_resource put_dir_resources[];
 extern http_resource patch_dir_resources[];
 
+void get_resource_path(char* header,const char* method,char* resource_buf, size_t n);
+
 int get_get_resource(char* path, int* is_dir);
 int get_post_resource(char* path, int* is_dir);
 int get_delete_resource(char* path, int* is_dir);
@@ -53,5 +56,7 @@ typedef struct{
 
 extern const size_t http_headers_len;
 extern const http_header http_headers[];
+
+int get_header_index(char* resource_path);
 
 #endif

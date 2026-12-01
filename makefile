@@ -12,6 +12,7 @@ SOURCE_FILES += $(SOURCE_DIR)/resources/resources_functions.c
 SOURCE_FILES += $(SOURCE_DIR)/resources/headers.c
 SOURCE_FILES += $(SOURCE_DIR)/functions/functions.c
 SOURCE_FILES += $(SOURCE_DIR)/timerino/timerino.c
+SOURCE_FILES += $(SOURCE_DIR)/error_handling/error_handling.c
 
 CFLAGS += -O3
 CFLAGS += -Wall

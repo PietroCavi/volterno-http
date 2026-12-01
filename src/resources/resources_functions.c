@@ -1,5 +1,15 @@
 #include "resources.h"
 
+
+void get_resource_path(char* header,const char* method,char* resource_buf, size_t n){
+    char* prov_header = strstr(header,method);
+    prov_header += strlen(method)*sizeof(char);
+    for(size_t i=0;prov_header[0]=='0' && i<strlen(header)-n;i++)prov_header++;
+    memcpy(resource_buf,prov_header,n);
+    resource_buf[n-1] = '\0';
+    sscanf(resource_buf,"%s",resource_buf);
+}
+
 int get_get_resource(char* path, int* is_dir){
     int index = -1;
     
